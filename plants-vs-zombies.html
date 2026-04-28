@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>植物大战僵尸 HTML版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #2d5016 0%, #4a7c3f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        #gameContainer {
+            position: relative;
+            width: 900px;
+            height: 600px;
+            background: #87ceeb;
+            border: 4px solid #2d5016;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* 主菜单 */
+        #mainMenu {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #87ceeb 0%, #4a7c3f 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        #mainMenu h1 {
+            font-size: 48px;
+            color: #ffd700;
+            text-shadow: 3px 3px 0 #2d5016, -1px -1px 0 #2d5016, 1px -1px 0 #2d5016, -1px 1px 0 #2d5016;
+            margin-bottom: 40px;
+        }
+
+        .menu-btn {
+            padding: 15px 50px;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(180deg, #ff6b35 0%, #d63031 100%);
+            border: 3px solid #ffd700;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .menu-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 107, 53, 0.5);
+        }
+
+        /* 游戏说明弹窗 */
+        #instructionsModal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+
+        #instructionsContent {
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        #instructionsContent h2 {
+            color: #2d5016;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        #instructionsContent ol {
+            padding-left: 20px;
+            line-height: 2;
+        }
+
+        #instructionsContent li {
+            margin: 10px 0;
+            color: #333;
+        }
+
+        #closeInstructions {
+            display: block;
+            margin: 20px auto 0;
+            padding: 10px 30px;
+            background: #4a7c3f;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        /* 顶部状态栏 */
+        #topBar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            background: linear-gradient(180deg, #8b4513 0%, #654321 100%);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 10;
+        }
+
+        #sunCounter {
+            display: flex;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        #sunCounter .sun-icon {
+            width: 30px;
+            height: 30px;
+            background: #ffd700;
+            border-radius: 50%;
+            margin-right: 10px;
+            box-shadow: 0 0 10px #ffd700;
+        }
+
+        #levelInfo {
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        #gameControls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            padding: 8px 15px;
+            font-size: 14px;
+            font-weight: bold;
+            color: white;
+            background: #4a7c3f;
+            border: 2px solid #2d5016;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .control-btn:hover {
+            background: #5a8c4f;
+        }
+
+        /* 植物选择栏 */
+        #plantBar {
+            position: absolute;
+            top: 50px;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(180deg, #deb887 0%, #d2b48c 100%);
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 0 20px;
+            gap: 15px;
+            z-index: 10;
+            border-bottom: 3px solid #8b4513;
+        }
+
+        .plant-card {
+            width: 70px;
+            height: 90px;
+            background: #f5deb3;
+            border: 3px solid #8b4513;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .plant-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .plant-card.selected {
+            border-color: #ffd700;
+            box-shadow: 0 0 20px #ffd700;
+        }
+
+        .plant-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .plant-card .plant-icon {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 5px;
+        }
+
+        .plant-card .sun-cost {
+            font-size: 12px;
+            font-weight: bold;
+            color: #8b4513;
+            display: flex;
+            align-items: center;
+        }
+
+        .plant-card .sun-cost .small-sun {
+            width: 12px;
+            height: 12px;
+            background: #ffd700;
+            border-radius: 50%;
+            margin-right: 3px;
+        }
+
+        .plant-card .cooldown-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 0 0 5px 5px;
+            pointer-events: none;
+        }
+
+        /* 游戏区域 */
+        #gameArea {
+            position: absolute;
+            top: 150px;
+            left: 50px;
+            width: 800px;
+            height: 400px;
+            background: #4a7c3f;
+            overflow: visible;
+        }
+
+        /* 网格系统 */
+        #gridContainer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 720px;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .grid-row {
+            display: flex;
+            height: 80px;
+        }
+
+        .grid-cell {
+            width: 80px;
+            height: 80px;
+            border: 1px solid rgba(45, 80, 22, 0.3);
+            position: relative;
+            transition: background 0.2s;
+        }
+
+        .grid-cell:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .grid-cell.has-plant {
+            cursor: default;
+        }
+
+        .grid-cell.valid-placement {
+            background: rgba(0, 255, 0, 0.2);
+            cursor: pointer;
+        }
+
+        .grid-cell.invalid-placement {
+            background: rgba(255, 0, 0, 0.2);
+            cursor: not-allowed;
+        }
+
+        /* 游戏实体容器 */
+        #entitiesContainer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 800px;
+            height: 400px;
+            pointer-events: none;
+        }
+
+        /* 植物样式 */
+        .plant {
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .plant-sunflower {
+            width: 60px;
+            height: 60px;
+            background: #ffd700;
+            border-radius: 50%;
+            box-shadow: 0 0 15px #ffa500;
+        }
+
+        .plant-sunflower::before {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: #8b4513;
+            border-radius: 50%;
+        }
+
+        .plant-peashooter {
+            width: 50px;
+            height: 60px;
+            background: #228b22;
+            border-radius: 30px 30px 10px 10px;
+            position: relative;
+        }
+
+        .plant-peashooter::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            right: -15px;
+            width: 25px;
+            height: 15px;
+            background: #1a6b1a;
+            border-radius: 5px;
+        }
+
+        .plant-peashooter::after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            right: -5px;
+            width: 8px;
+            height: 8px;
+            background: #32cd32;
+            border-radius: 50%;
+        }
+
+        .plant-wallnut {
+            width: 60px;
+            height: 60px;
+            background: #8b4513;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .plant-wallnut::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            background: #a0522d;
+            border-radius: 5px;
+        }
+
+        .plant-wallnut::after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 20px;
+            height: 20px;
+            background: #8b4513;
+            border-radius: 50%;
+        }
+
+        /* 生命值条 */
+        .health-bar {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 6px;
+            background: #333;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .health-fill {
+            height: 100%;
+            background: #32cd32;
+            transition: width 0.2s;
+        }
+
+        .health-fill.critical {
+            background: #ff4444;
+        }
+
+        .health-fill.warning {
+            background: #ffaa00;
+        }
+
+        /* 僵尸样式 */
+        .zombie {
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .zombie-normal {
+            width: 50px;
+            height: 60px;
+            background: #696969;
+            border-radius: 5px;
+            position: relative;
+        }
+
+        .zombie-normal::before {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            width: 30px;
+            height: 25px;
+            background: #555;
+            border-radius: 50% 50% 30% 30%;
+        }
+
+        .zombie-normal::after {
+            content: '';
+            position: absolute;
+            top: 12px;
+            left: 15px;
+            width: 8px;
+            height: 8px;
+            background: #ff0;
+            border-radius: 50%;
+            box-shadow: 12px 0 0 #ff0;
+        }
+
+        .zombie-cone {
+            width: 50px;
+            height: 60px;
+            background: #696969;
+            border-radius: 5px;
+            position: relative;
+        }
+
+        .zombie-cone::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 10px;
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-bottom: 30px solid #ff8c00;
+        }
+
+        .zombie-cone::after {
+            content: '';
+            position: absolute;
+            top: 12px;
+            left: 15px;
+            width: 8px;
+            height: 8px;
+            background: #ff0;
+            border-radius: 50%;
+            box-shadow: 12px 0 0 #ff0;
+        }
+
+        .zombie-bucket {
+            width: 50px;
+            height: 60px;
+            background: #696969;
+            border-radius: 5px;
+            position: relative;
+        }
+
+        .zombie-bucket::before {
+            content: '';
+            position: absolute;
+            top: -25px;
+            left: 5px;
+            width: 40px;
+            height: 30px;
+            background: #888;
+            border-radius: 5px 5px 0 0;
+        }
+
+        .zombie-bucket::after {
+            content: '';
+            position: absolute;
+            top: 12px;
+            left: 15px;
+            width: 8px;
+            height: 8px;
+            background: #ff0;
+            border-radius: 50%;
+            box-shadow: 12px 0 0 #ff0;
+        }
+
+        /* 豌豆样式 */
+        .pea {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #32cd32;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #32cd32;
+            pointer-events: none;
+        }
+
+        /* 阳光样式 */
+        .sun {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: #ffd700;
+            border-radius: 50%;
+            box-shadow: 0 0 20px #ffa500, inset -5px -5px 10px rgba(255, 165, 0, 0.5);
+            cursor: pointer;
+            pointer-events: auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #8b4513;
+            animation: sunFloat 2s ease-in-out infinite;
+            z-index: 20;
+        }
+
+        @keyframes sunFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* 伤害数字 */
+        .damage-number {
+            position: absolute;
+            font-size: 20px;
+            font-weight: bold;
+            color: #ff4444;
+            text-shadow: 1px 1px 2px black;
+            pointer-events: none;
+            animation: damageFloat 1s ease-out forwards;
+        }
+
+        @keyframes damageFloat {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-50px); opacity: 0; }
+        }
+
+        /* 阳光增加动画 */
+        .sun-increase {
+            position: absolute;
+            font-size: 24px;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 1px 1px 2px black;
+            pointer-events: none;
+            animation: sunIncrease 1s ease-out forwards;
+            z-index: 30;
+        }
+
+        @keyframes sunIncrease {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-30px) scale(1.5); opacity: 0; }
+        }
+
+        /* 游戏结束界面 */
+        #gameOverScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        #gameOverScreen h2 {
+            font-size: 48px;
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 5px black;
+        }
+
+        #gameOverScreen.defeat h2 {
+            color: #ff4444;
+        }
+
+        #gameOverScreen.victory h2 {
+            color: #ffd700;
+        }
+
+        #gameOverScreen p {
+            font-size: 24px;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        /* 暂停界面 */
+        #pauseScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 50;
+        }
+
+        #pauseScreen h2 {
+            font-size: 48px;
+            color: #ffd700;
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 5px black;
+        }
+
+        /* 下一关提示 */
+        #nextLevelScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        #nextLevelScreen h2 {
+            font-size: 36px;
+            color: #32cd32;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px black;
+        }
+
+        #nextLevelScreen p {
+            font-size: 24px;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        /* 隐藏类 */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <!-- 主菜单 -->
+        <div id="mainMenu">
+            <h1>植物大战僵尸 HTML版</h1>
+            <button class="menu-btn" id="startGameBtn">开始游戏</button>
+            <button class="menu-btn" id="showInstructionsBtn">游戏说明</button>
+        </div>
+
+        <!-- 游戏说明弹窗 -->
+        <div id="instructionsModal">
+            <div id="instructionsContent">
+                <h2>游戏说明</h2>
+                <ol>
+                    <li>点击左侧植物卡片选择植物</li>
+                    <li>点击草地格子放置植物</li>
+                    <li>向日葵产阳光，收集后购买更多植物</li>
+                    <li>豌豆射手攻击僵尸，坚果墙阻挡僵尸</li>
+                    <li>消灭所有目标僵尸即可过关</li>
+                    <li>僵尸到达左侧则失败</li>
+                </ol>
+                <button id="closeInstructions">关闭</button>
+            </div>
+        </div>
+
+        <!-- 顶部状态栏 -->
+        <div id="topBar" class="hidden">
+            <div id="sunCounter">
+                <div class="sun-icon"></div>
+                <span id="sunAmount">150</span>
+            </div>
+            <div id="levelInfo">
+                <span id="currentLevel">第1关</span> - 
+                <span id="waveInfo">第1波</span> - 
+                目标: <span id="killTarget">5</span>
+            </div>
+            <div id="gameControls">
+                <button class="control-btn" id="pauseBtn">暂停</button>
+                <button class="control-btn" id="restartBtn">重新开始</button>
+            </div>
+        </div>
+
+        <!-- 植物选择栏 -->
+        <div id="plantBar" class="hidden">
+            <div class="plant-card" data-plant="sunflower">
+                <div class="plant-icon">
+                    <div style="width: 40px; height: 40px; background: #ffd700; border-radius: 50%; position: relative;">
+                        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 20px; height: 20px; background: #8b4513; border-radius: 50%;"></div>
+                    </div>
+                </div>
+                <div class="sun-cost"><div class="small-sun"></div>50</div>
+                <div class="cooldown-overlay" style="height: 0%;"></div>
+            </div>
+            <div class="plant-card" data-plant="peashooter">
+                <div class="plant-icon">
+                    <div style="width: 40px; height: 50px; background: #228b22; border-radius: 30px 30px 10px 10px; position: relative;">
+                        <div style="position: absolute; top: 12px; right: -10px; width: 20px; height: 12px; background: #1a6b1a; border-radius: 3px;"></div>
+                    </div>
+                </div>
+                <div class="sun-cost"><div class="small-sun"></div>100</div>
+                <div class="cooldown-overlay" style="height: 0%;"></div>
+            </div>
+            <div class="plant-card" data-plant="wallnut">
+                <div class="plant-icon">
+                    <div style="width: 40px; height: 40px; background: #8b4513; border-radius: 5px; position: relative;">
+                        <div style="position: absolute; top: 5px; left: 5px; right: 5px; bottom: 5px; background: #a0522d; border-radius: 3px;"></div>
+                    </div>
+                </div>
+                <div class="sun-cost"><div class="small-sun"></div>50</div>
+                <div class="cooldown-overlay" style="height: 0%;"></div>
+            </div>
+        </div>
+
+        <!-- 游戏区域 -->
+        <div id="gameArea" class="hidden">
+            <div id="gridContainer"></div>
+            <div id="entitiesContainer"></div>
+        </div>
+
+        <!-- 暂停界面 -->
+        <div id="pauseScreen">
+            <h2>游戏暂停</h2>
+            <button class="menu-btn" id="resumeBtn">继续游戏</button>
+            <button class="menu-btn" id="quitBtn">返回主菜单</button>
+        </div>
+
+        <!-- 游戏结束界面 -->
+        <div id="gameOverScreen">
+            <h2 id="gameOverTitle">游戏结束</h2>
+            <p id="gameOverMessage">僵尸入侵成功！</p>
+            <button class="menu-btn" id="gameOverRestartBtn">重新开始</button>
+            <button class="menu-btn" id="gameOverMenuBtn">返回主菜单</button>
+        </div>
+
+        <!-- 下一关界面 -->
+        <div id="nextLevelScreen">
+            <h2 id="nextLevelTitle">关卡完成！</h2>
+            <p id="nextLevelMessage">准备进入下一关</p>
+            <button class="menu-btn" id="nextLevelBtn">下一关</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 游戏常量 ====================
+        const CONFIG = {
+            ROWS: 5,
+            COLS: 9,
+            CELL_WIDTH: 80,
+            CELL_HEIGHT: 80,
+            GAME_AREA_WIDTH: 800,
+            GAME_AREA_HEIGHT: 400,
+            GRID_OFFSET_X: 0,
+            GRID_OFFSET_Y: 0,
+            
+            INITIAL_SUN: 150,
+            SUN_VALUE: 25,
+            
+            LEVELS: [
+                { targetKills: 5, name: "第1关" },
+                { targetKills: 10, name: "第2关" },
+                { targetKills: 15, name: "第3关" }
+            ],
+            
+            WAVE_INTERVAL: 20000,
+            
+            PLANTS: {
+                sunflower: { cost: 50, health: 100, cooldown: 7500, type: 'sunflower' },
+                peashooter: { cost: 100, health: 100, cooldown: 7500, type: 'peashooter' },
+                wallnut: { cost: 50, health: 400, cooldown: 7500, type: 'wallnut' }
+            },
+            
+            ZOMBIES: {
+                normal: { health: 100, speed: 2, damage: 20, type: 'normal' },
+                cone: { health: 200, speed: 2, damage: 20, type: 'cone' },
+                bucket: { health: 300, speed: 2, damage: 20, type: 'bucket' }
+            }
+        };
+
+        // ==================== 音频管理器 ====================
+        class AudioManager {
+            constructor() {
+                this.audioContext = null;
+                this.initialized = false;
+            }
+
+            init() {
+                if (this.initialized) return;
+                try {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    this.initialized = true;
+                } catch (e) {
+                    console.log('Web Audio API not supported');
+                }
+            }
+
+            playTone(frequency, duration, type = 'sine', volume = 0.3) {
+                if (!this.audioContext) return;
+                
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioContext.destination);
+                
+                oscillator.frequency.value = frequency;
+                oscillator.type = type;
+                
+                gainNode.gain.setValueAtTime(volume, this.audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + duration);
+                
+                oscillator.start(this.audioContext.currentTime);
+                oscillator.stop(this.audioContext.currentTime + duration);
+            }
+
+            playPlacePlant() {
+                this.playTone(800, 0.1, 'sine', 0.4);
+                setTimeout(() => this.playTone(1000, 0.1, 'sine', 0.3), 50);
+            }
+
+            playShootPea() {
+                this.playTone(400, 0.1, 'square', 0.2);
+                this.playTone(600, 0.15, 'square', 0.15);
+            }
+
+            playCollectSun() {
+                this.playTone(800, 0.1, 'sine', 0.3);
+                setTimeout(() => this.playTone(1000, 0.1, 'sine', 0.3), 80);
+                setTimeout(() => this.playTone(1200, 0.15, 'sine', 0.3), 160);
+            }
+
+            playVictory() {
+                this.playTone(523, 0.3, 'sine', 0.4);
+                setTimeout(() => this.playTone(659, 0.3, 'sine', 0.4), 200);
+                setTimeout(() => this.playTone(784, 0.5, 'sine', 0.4), 400);
+            }
+
+            playDefeat() {
+                this.playTone(400, 0.3, 'sawtooth', 0.3);
+                setTimeout(() => this.playTone(300, 0.3, 'sawtooth', 0.3), 200);
+                setTimeout(() => this.playTone(200, 0.5, 'sawtooth', 0.3), 400);
+            }
+        }
+
+        // ==================== 游戏实体基类 ====================
+        class Entity {
+            constructor(x, y, width, height, health) {
+                this.x = x;
+                this.y = y;
+                this.width = width;
+                this.height = height;
+                this.health = health;
+                this.maxHealth = health;
+                this.element = null;
+                this.active = true;
+            }
+
+            getRect() {
+                return {
+                    x: this.x,
+                    y: this.y,
+                    width: this.width,
+                    height: this.height
+                };
+            }
+
+            takeDamage(damage) {
+                this.health -= damage;
+                this.updateHealthBar();
+                this.showDamage(damage);
+                if (this.health <= 0) {
+                    this.die();
+                }
+            }
+
+            updateHealthBar() {
+                if (!this.element) return;
+                const healthFill = this.element.querySelector('.health-fill');
+                if (healthFill) {
+                    const percentage = (this.health / this.maxHealth) * 100;
+                    healthFill.style.width = `${percentage}%`;
+                    healthFill.classList.remove('critical', 'warning');
+                    if (percentage <= 25) {
+                        healthFill.classList.add('critical');
+                    } else if (percentage <= 50) {
+                        healthFill.classList.add('warning');
+                    }
+                }
+            }
+
+            showDamage(damage) {
+                if (!this.element) return;
+                const damageNum = document.createElement('div');
+                damageNum.className = 'damage-number';
+                damageNum.textContent = `-${damage}`;
+                damageNum.style.left = `${this.x + this.width / 2 - 15}px`;
+                damageNum.style.top = `${this.y - 10}px`;
+                this.element.parentElement.appendChild(damageNum);
+                setTimeout(() => damageNum.remove(), 1000);
+            }
+
+            die() {
+                this.active = false;
+                if (this.element) {
+                    this.element.style.opacity = '0.5';
+                    setTimeout(() => {
+                        if (this.element && this.element.parentElement) {
+                            this.element.remove();
+                        }
+                    }, 200);
+                }
+            }
+        }
+
+        // ==================== 植物基类 ====================
+        class Plant extends Entity {
+            constructor(x, y, row, col, type, config) {
+                super(x, y, 60, 60, config.health);
+                this.row = row;
+                this.col = col;
+                this.type = type;
+                this.config = config;
+                this.lastActionTime = 0;
+            }
+
+            createElement() {
+                const div = document.createElement('div');
+                div.className = `plant`;
+                div.style.left = `${this.x + 10}px`;
+                div.style.top = `${this.y + 10}px`;
+                
+                const plantBody = document.createElement('div');
+                plantBody.className = `plant-${this.type}`;
+                div.appendChild(plantBody);
+                
+                const healthBar = document.createElement('div');
+                healthBar.className = 'health-bar';
+                const healthFill = document.createElement('div');
+                healthFill.className = 'health-fill';
+                healthFill.style.width = '100%';
+                healthBar.appendChild(healthFill);
+                div.appendChild(healthBar);
+                
+                return div;
+            }
+
+            update(deltaTime, gameTime) {
+                // 由子类实现
+            }
+        }
+
+        // ==================== 向日葵 ====================
+        class Sunflower extends Plant {
+            constructor(x, y, row, col) {
+                super(x, y, row, col, 'sunflower', CONFIG.PLANTS.sunflower);
+                this.sunProductionInterval = 5000;
+            }
+
+            update(deltaTime, gameTime) {
+                if (gameTime - this.lastActionTime >= this.sunProductionInterval) {
+                    this.produceSun();
+                    this.lastActionTime = gameTime;
+                }
+            }
+
+            produceSun() {
+                const sunX = this.x + this.width / 2 - 20 + (Math.random() - 0.5) * 40;
+                const sunY = this.y - 10;
+                gameManager.sunManager.spawnSun(sunX, sunY, true);
+            }
+        }
+
+        // ==================== 豌豆射手 ====================
+        class Peashooter extends Plant {
+            constructor(x, y, row, col) {
+                super(x, y, row, col, 'peashooter', CONFIG.PLANTS.peashooter);
+                this.shootInterval = 1500;
+            }
+
+            update(deltaTime, gameTime) {
+                if (gameTime - this.lastActionTime >= this.shootInterval) {
+                    if (this.shouldShoot()) {
+                        this.shoot();
+                        this.lastActionTime = gameTime;
+                    }
+                }
+            }
+
+            shouldShoot() {
+                const zombies = gameManager.zombieManager.zombies;
+                return zombies.some(zombie => 
+                    zombie.row === this.row && zombie.x > this.x
+                );
+            }
+
+            shoot() {
+                const peaX = this.x + this.width + 10;
+                const peaY = this.y + this.height / 2 - 7;
+                gameManager.projectileManager.spawnPea(peaX, peaY, this.row);
+                audioManager.playShootPea();
+            }
+        }
+
+        // ==================== 坚果墙 ====================
+        class Wallnut extends Plant {
+            constructor(x, y, row, col) {
+                super(x, y, row, col, 'wallnut', CONFIG.PLANTS.wallnut);
+            }
+
+            update(deltaTime, gameTime) {
+                // 坚果墙不执行任何动作
+            }
+        }
+
+        // ==================== 僵尸基类 ====================
+        class Zombie extends Entity {
+            constructor(x, y, row, type, config) {
+                super(x, y, 50, 60, config.health);
+                this.row = row;
+                this.type = type;
+                this.speed = config.speed;
+                this.damage = config.damage;
+                this.isEating = false;
+                this.targetPlant = null;
+                this.lastEatTime = 0;
+                this.eatInterval = 1000;
+            }
+
+            createElement() {
+                const div = document.createElement('div');
+                div.className = `zombie`;
+                div.style.left = `${this.x}px`;
+                div.style.top = `${this.y + 10}px`;
+                
+                const zombieBody = document.createElement('div');
+                zombieBody.className = `zombie-${this.type}`;
+                div.appendChild(zombieBody);
+                
+                const healthBar = document.createElement('div');
+                healthBar.className = 'health-bar';
+                const healthFill = document.createElement('div');
+                healthFill.className = 'health-fill';
+                healthFill.style.width = '100%';
+                healthBar.appendChild(healthFill);
+                div.appendChild(healthBar);
+                
+                return div;
+            }
+
+            update(deltaTime, gameTime) {
+                if (!this.active) return;
+
+                this.checkCollision();
+
+                if (this.isEating && this.targetPlant) {
+                    if (gameTime - this.lastEatTime >= this.eatInterval) {
+                        this.eat();
+                        this.lastEatTime = gameTime;
+                    }
+                } else {
+                    this.x -= this.speed;
+                    if (this.element) {
+                        this.element.style.left = `${this.x}px`;
+                    }
+                }
+
+                if (this.x <= -50) {
+                    gameManager.gameOver(false);
+                }
+            }
+
+            checkCollision() {
+                const plants = gameManager.plantManager.plants;
+                for (const plant of plants) {
+                    if (!plant.active || plant.row !== this.row) continue;
+                    
+                    if (this.aabbCollision(this.getRect(), plant.getRect())) {
+                        this.isEating = true;
+                        this.targetPlant = plant;
+                        return;
+                    }
+                }
+                this.isEating = false;
+                this.targetPlant = null;
+            }
+
+            aabbCollision(rect1, rect2) {
+                return rect1.x < rect2.x + rect2.width &&
+                       rect1.x + rect1.width > rect2.x &&
+                       rect1.y < rect2.y + rect2.height &&
+                       rect1.y + rect1.height > rect2.y;
+            }
+
+            eat() {
+                if (this.targetPlant && this.targetPlant.active) {
+                    this.targetPlant.takeDamage(this.damage);
+                }
+            }
+        }
+
+        // ==================== 豌豆类 ====================
+        class Pea extends Entity {
+            constructor(x, y, row) {
+                super(x, y, 15, 15, 1);
+                this.row = row;
+                this.speed = 8;
+                this.damage = 20;
+            }
+
+            createElement() {
+                const div = document.createElement('div');
+                div.className = 'pea';
+                div.style.left = `${this.x}px`;
+                div.style.top = `${this.y}px`;
+                return div;
+            }
+
+            update(deltaTime, gameTime) {
+                if (!this.active) return;
+
+                this.x += this.speed;
+                if (this.element) {
+                    this.element.style.left = `${this.x}px`;
+                }
+
+                if (this.x > CONFIG.GAME_AREA_WIDTH) {
+                    this.die();
+                }
+
+                this.checkCollision();
+            }
+
+            checkCollision() {
+                const zombies = gameManager.zombieManager.zombies;
+                for (const zombie of zombies) {
+                    if (!zombie.active || zombie.row !== this.row) continue;
+                    
+                    if (this.aabbCollision(this.getRect(), zombie.getRect())) {
+                        zombie.takeDamage(this.damage);
+                        this.die();
+                        return;
+                    }
+                }
+            }
+
+            aabbCollision(rect1, rect2) {
+                return rect1.x < rect2.x + rect2.width &&
+                       rect1.x + rect1.width > rect2.x &&
+                       rect1.y < rect2.y + rect2.height &&
+                       rect1.y + rect1.height > rect2.y;
+            }
+        }
+
+        // ==================== 阳光类 ====================
+        class Sun {
+            constructor(x, y, isFromSunflower) {
+                this.x = x;
+                this.y = y;
+                this.isFromSunflower = isFromSunflower;
+                this.element = null;
+                this.active = true;
+                this.lifetime = 10000;
+                this.spawnTime = 0;
+            }
+
+            createElement() {
+                const div = document.createElement('div');
+                div.className = 'sun';
+                div.style.left = `${this.x}px`;
+                div.style.top = `${this.y}px`;
+                div.textContent = '+25';
+                div.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.collect();
+                });
+                return div;
+            }
+
+            update(deltaTime, gameTime) {
+                if (!this.active) return;
+                
+                if (this.spawnTime === 0) {
+                    this.spawnTime = gameTime;
+                }
+
+                if (gameTime - this.spawnTime > this.lifetime) {
+                    this.die();
+                }
+            }
+
+            collect() {
+                if (!this.active) return;
+                gameManager.addSun(CONFIG.SUN_VALUE);
+                audioManager.playCollectSun();
+                this.die();
+            }
+
+            die() {
+                this.active = false;
+                if (this.element) {
+                    this.element.style.animation = 'none';
+                    this.element.style.transition = 'opacity 0.3s';
+                    this.element.style.opacity = '0';
+                    setTimeout(() => {
+                        if (this.element && this.element.parentElement) {
+                            this.element.remove();
+                        }
+                    }, 300);
+                }
+            }
+        }
+
+        // ==================== 植物管理器 ====================
+        class PlantManager {
+            constructor() {
+                this.plants = [];
+                this.grid = Array(CONFIG.ROWS).fill(null).map(() => 
+                    Array(CONFIG.COLS).fill(null)
+                );
+            }
+
+            init() {
+                this.plants = [];
+                this.grid = Array(CONFIG.ROWS).fill(null).map(() => 
+                    Array(CONFIG.COLS).fill(null)
+                );
+            }
+
+            canPlace(row, col) {
+                return this.grid[row][col] === null;
+            }
+
+            createPlant(type, row, col) {
+                const x = col * CONFIG.CELL_WIDTH + CONFIG.GRID_OFFSET_X;
+                const y = row * CONFIG.CELL_HEIGHT + CONFIG.GRID_OFFSET_Y;
+                
+                let plant;
+                switch (type) {
+                    case 'sunflower':
+                        plant = new Sunflower(x, y, row, col);
+                        break;
+                    case 'peashooter':
+                        plant = new Peashooter(x, y, row, col);
+                        break;
+                    case 'wallnut':
+                        plant = new Wallnut(x, y, row, col);
+                        break;
+                    default:
+                        return null;
+                }
+
+                plant.element = plant.createElement();
+                gameManager.entitiesContainer.appendChild(plant.element);
+                this.plants.push(plant);
+                this.grid[row][col] = plant;
+                audioManager.playPlacePlant();
+                return plant;
+            }
+
+            update(deltaTime, gameTime) {
+                this.plants = this.plants.filter(plant => {
+                    if (plant.active) {
+                        plant.update(deltaTime, gameTime);
+                        return true;
+                    } else {
+                        this.grid[plant.row][plant.col] = null;
+                        return false;
+                    }
+                });
+            }
+
+            clearAll() {
+                this.plants.forEach(plant => {
+                    if (plant.element) {
+                        plant.element.remove();
+                    }
+                });
+                this.init();
+            }
+        }
+
+        // ==================== 僵尸管理器 ====================
+        class ZombieManager {
+            constructor() {
+                this.zombies = [];
+            }
+
+            init() {
+                this.zombies = [];
+            }
+
+            spawnZombie(type) {
+                const row = Math.floor(Math.random() * CONFIG.ROWS);
+                const x = CONFIG.GAME_AREA_WIDTH - 50;
+                const y = row * CONFIG.CELL_HEIGHT + CONFIG.GRID_OFFSET_Y;
+                
+                const config = CONFIG.ZOMBIES[type];
+                const zombie = new Zombie(x, y, row, type, config);
+                zombie.element = zombie.createElement();
+                gameManager.entitiesContainer.appendChild(zombie.element);
+                this.zombies.push(zombie);
+            }
+
+            update(deltaTime, gameTime) {
+                this.zombies = this.zombies.filter(zombie => {
+                    if (zombie.active) {
+                        zombie.update(deltaTime, gameTime);
+                        return true;
+                    } else {
+                        gameManager.onZombieKilled();
+                        return false;
+                    }
+                });
+            }
+
+            clearAll() {
+                this.zombies.forEach(zombie => {
+                    if (zombie.element) {
+                        zombie.element.remove();
+                    }
+                });
+                this.init();
+            }
+        }
+
+        // ==================== 子弹管理器 ====================
+        class ProjectileManager {
+            constructor() {
+                this.peas = [];
+            }
+
+            init() {
+                this.peas = [];
+            }
+
+            spawnPea(x, y, row) {
+                const pea = new Pea(x, y, row);
+                pea.element = pea.createElement();
+                gameManager.entitiesContainer.appendChild(pea.element);
+                this.peas.push(pea);
+            }
+
+            update(deltaTime, gameTime) {
+                this.peas = this.peas.filter(pea => {
+                    if (pea.active) {
+                        pea.update(deltaTime, gameTime);
+                        return true;
+                    } else {
+                        return false;
+                    }
+                });
+            }
+
+            clearAll() {
+                this.peas.forEach(pea => {
+                    if (pea.element) {
+                        pea.element.remove();
+                    }
+                });
+                this.init();
+            }
+        }
+
+        // ==================== 阳光管理器 ====================
+        class SunManager {
+            constructor() {
+                this.suns = [];
+                this.lastNaturalSunTime = 0;
+                this.naturalSunInterval = 10000;
+            }
+
+            init() {
+                this.suns = [];
+                this.lastNaturalSunTime = 0;
+            }
+
+            spawnSun(x, y, isFromSunflower = false) {
+                const sun = new Sun(x, y, isFromSunflower);
+                sun.element = sun.createElement();
+                gameManager.entitiesContainer.appendChild(sun.element);
+                this.suns.push(sun);
+            }
+
+            spawnNaturalSun(gameTime) {
+                if (gameTime - this.lastNaturalSunTime >= this.naturalSunInterval) {
+                    const x = Math.random() * (CONFIG.COLS * CONFIG.CELL_WIDTH - 40) + 40;
+                    const y = Math.random() * 100;
+                    this.spawnSun(x, y, false);
+                    this.lastNaturalSunTime = gameTime;
+                }
+            }
+
+            update(deltaTime, gameTime) {
+                this.spawnNaturalSun(gameTime);
+                
+                this.suns = this.suns.filter(sun => {
+                    if (sun.active) {
+                        sun.update(deltaTime, gameTime);
+                        return true;
+                    } else {
+                        return false;
+                    }
+                });
+            }
+
+            clearAll() {
+                this.suns.forEach(sun => {
+                    if (sun.element) {
+                        sun.element.remove();
+                    }
+                });
+                this.init();
+            }
+        }
+
+        // ==================== UI管理器 ====================
+        class UIManager {
+            constructor() {
+                this.selectedPlant = null;
+                this.plantCooldowns = {
+                    sunflower: 0,
+                    peashooter: 0,
+                    wallnut: 0
+                };
+                this.cacheElements();
+            }
+
+            cacheElements() {
+                this.mainMenu = document.getElementById('mainMenu');
+                this.gameOverScreen = document.getElementById('gameOverScreen');
+                this.nextLevelScreen = document.getElementById('nextLevelScreen');
+                this.pauseScreen = document.getElementById('pauseScreen');
+                this.topBar = document.getElementById('topBar');
+                this.plantBar = document.getElementById('plantBar');
+                this.gameArea = document.getElementById('gameArea');
+                this.gridContainer = document.getElementById('gridContainer');
+                this.sunAmount = document.getElementById('sunAmount');
+                this.currentLevel = document.getElementById('currentLevel');
+                this.waveInfo = document.getElementById('waveInfo');
+                this.killTarget = document.getElementById('killTarget');
+                this.plantCards = document.querySelectorAll('.plant-card');
+            }
+
+            init() {
+                this.selectedPlant = null;
+                this.plantCooldowns = {
+                    sunflower: 0,
+                    peashooter: 0,
+                    wallnut: 0
+                };
+                this.createGrid();
+                this.setupEventListeners();
+            }
+
+            createGrid() {
+                this.gridContainer.innerHTML = '';
+                for (let row = 0; row < CONFIG.ROWS; row++) {
+                    const rowDiv = document.createElement('div');
+                    rowDiv.className = 'grid-row';
+                    for (let col = 0; col < CONFIG.COLS; col++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'grid-cell';
+                        cell.dataset.row = row;
+                        cell.dataset.col = col;
+                        rowDiv.appendChild(cell);
+                    }
+                    this.gridContainer.appendChild(rowDiv);
+                }
+            }
+
+            setupEventListeners() {
+                this.plantCards.forEach(card => {
+                    card.addEventListener('click', () => {
+                        const plantType = card.dataset.plant;
+                        this.selectPlant(plantType);
+                    });
+                });
+
+                this.gridContainer.addEventListener('click', (e) => {
+                    const cell = e.target.closest('.grid-cell');
+                    if (cell) {
+                        const row = parseInt(cell.dataset.row);
+                        const col = parseInt(cell.dataset.col);
+                        this.onCellClick(row, col, cell);
+                    }
+                });
+
+                this.gridContainer.addEventListener('mouseover', (e) => {
+                    const cell = e.target.closest('.grid-cell');
+                    if (cell) {
+                        this.updateCellHover(cell);
+                    }
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && !gameManager.isGameOver && !gameManager.isPaused) {
+                        gameManager.togglePause();
+                    }
+                });
+            }
+
+            selectPlant(plantType) {
+                if (this.plantCooldowns[plantType] > 0) return;
+                
+                const config = CONFIG.PLANTS[plantType];
+                if (gameManager.sun < config.cost) return;
+
+                this.plantCards.forEach(card => {
+                    card.classList.remove('selected');
+                });
+
+                if (this.selectedPlant === plantType) {
+                    this.selectedPlant = null;
+                } else {
+                    this.selectedPlant = plantType;
+                    const card = document.querySelector(`[data-plant="${plantType}"]`);
+                    if (card) {
+                        card.classList.add('selected');
+                    }
+                }
+
+                this.updateAllCells();
+            }
+
+            onCellClick(row, col, cell) {
+                if (!this.selectedPlant) return;
+
+                const config = CONFIG.PLANTS[this.selectedPlant];
+                
+                if (gameManager.sun < config.cost) {
+                    return;
+                }
+
+                if (!gameManager.plantManager.canPlace(row, col)) {
+                    return;
+                }
+
+                gameManager.spendSun(config.cost);
+                gameManager.plantManager.createPlant(this.selectedPlant, row, col);
+                
+                this.plantCooldowns[this.selectedPlant] = config.cooldown;
+                this.updatePlantCard(this.selectedPlant);
+                
+                cell.classList.add('has-plant');
+                this.selectedPlant = null;
+                this.plantCards.forEach(card => card.classList.remove('selected'));
+                this.updateAllCells();
+            }
+
+            updateCellHover(cell) {
+                if (!this.selectedPlant) {
+                    cell.classList.remove('valid-placement', 'invalid-placement');
+                    return;
+                }
+
+                const row = parseInt(cell.dataset.row);
+                const col = parseInt(cell.dataset.col);
+                const canPlace = gameManager.plantManager.canPlace(row, col);
+                const config = CONFIG.PLANTS[this.selectedPlant];
+                const hasSun = gameManager.sun >= config.cost;
+
+                cell.classList.remove('valid-placement', 'invalid-placement');
+                if (canPlace && hasSun) {
+                    cell.classList.add('valid-placement');
+                } else {
+                    cell.classList.add('invalid-placement');
+                }
+            }
+
+            updateAllCells() {
+                const cells = this.gridContainer.querySelectorAll('.grid-cell');
+                cells.forEach(cell => {
+                    const row = parseInt(cell.dataset.row);
+                    const col = parseInt(cell.dataset.col);
+                    const hasPlant = gameManager.plantManager.grid[row][col] !== null;
+                    
+                    if (hasPlant) {
+                        cell.classList.add('has-plant');
+                    } else {
+                        cell.classList.remove('has-plant');
+                    }
+                    
+                    cell.classList.remove('valid-placement', 'invalid-placement');
+                });
+            }
+
+            updatePlantCard(plantType) {
+                const card = document.querySelector(`[data-plant="${plantType}"]`);
+                if (!card) return;
+
+                const config = CONFIG.PLANTS[plantType];
+                const cooldownOverlay = card.querySelector('.cooldown-overlay');
+                const hasSun = gameManager.sun >= config.cost;
+                const isOnCooldown = this.plantCooldowns[plantType] > 0;
+
+                if (isOnCooldown) {
+                    const percentage = (this.plantCooldowns[plantType] / config.cooldown) * 100;
+                    cooldownOverlay.style.height = `${percentage}%`;
+                    card.classList.add('disabled');
+                } else {
+                    cooldownOverlay.style.height = '0%';
+                    if (hasSun) {
+                        card.classList.remove('disabled');
+                    } else {
+                        card.classList.add('disabled');
+                    }
+                }
+            }
+
+            updateCooldowns(deltaTime) {
+                for (const plantType in this.plantCooldowns) {
+                    if (this.plantCooldowns[plantType] > 0) {
+                        this.plantCooldowns[plantType] = Math.max(0, this.plantCooldowns[plantType] - deltaTime);
+                        this.updatePlantCard(plantType);
+                    }
+                }
+            }
+
+            updateSunDisplay(amount) {
+                this.sunAmount.textContent = amount;
+                for (const plantType in CONFIG.PLANTS) {
+                    this.updatePlantCard(plantType);
+                }
+            }
+
+            showSunIncreaseAnimation(amount) {
+                const sunCounter = document.getElementById('sunCounter');
+                const rect = sunCounter.getBoundingClientRect();
+                
+                const anim = document.createElement('div');
+                anim.className = 'sun-increase';
+                anim.textContent = `+${amount}`;
+                anim.style.position = 'fixed';
+                anim.style.left = `${rect.left + rect.width / 2}px`;
+                anim.style.top = `${rect.top}px`;
+                document.body.appendChild(anim);
+                
+                setTimeout(() => anim.remove(), 1000);
+            }
+
+            updateLevelInfo(level, wave, kills, target) {
+                this.currentLevel.textContent = CONFIG.LEVELS[level]?.name || `第${level + 1}关`;
+                this.waveInfo.textContent = `第${wave}波`;
+                this.killTarget.textContent = `${kills}/${target}`;
+            }
+
+            showMainMenu() {
+                this.mainMenu.classList.remove('hidden');
+                this.topBar.classList.add('hidden');
+                this.plantBar.classList.add('hidden');
+                this.gameArea.classList.add('hidden');
+                this.gameOverScreen.style.display = 'none';
+                this.nextLevelScreen.style.display = 'none';
+                this.pauseScreen.style.display = 'none';
+            }
+
+            showGameUI() {
+                this.mainMenu.classList.add('hidden');
+                this.topBar.classList.remove('hidden');
+                this.plantBar.classList.remove('hidden');
+                this.gameArea.classList.remove('hidden');
+                this.gameOverScreen.style.display = 'none';
+                this.nextLevelScreen.style.display = 'none';
+                this.pauseScreen.style.display = 'none';
+            }
+
+            showPauseScreen() {
+                this.pauseScreen.style.display = 'flex';
+            }
+
+            hidePauseScreen() {
+                this.pauseScreen.style.display = 'none';
+            }
+
+            showGameOver(victory, kills) {
+                this.gameOverScreen.style.display = 'flex';
+                this.gameOverScreen.className = '';
+                
+                if (victory) {
+                    this.gameOverScreen.classList.add('victory');
+                    document.getElementById('gameOverTitle').textContent = '恭喜通关！';
+                    document.getElementById('gameOverMessage').textContent = `你成功消灭了所有僵尸！总击杀: ${kills}`;
+                } else {
+                    this.gameOverScreen.classList.add('defeat');
+                    document.getElementById('gameOverTitle').textContent = '僵尸入侵成功！';
+                    document.getElementById('gameOverMessage').textContent = `游戏结束，已消灭: ${kills} 个僵尸`;
+                }
+            }
+
+            showNextLevel(level) {
+                this.nextLevelScreen.style.display = 'flex';
+                document.getElementById('nextLevelTitle').textContent = `第${level}关完成！`;
+                document.getElementById('nextLevelMessage').textContent = `准备进入第${level + 1}关`;
+            }
+
+            hideNextLevel() {
+                this.nextLevelScreen.style.display = 'none';
+            }
+        }
+
+        // ==================== 波次管理器 ====================
+        class WaveManager {
+            constructor() {
+                this.currentWave = 1;
+                this.lastWaveTime = 0;
+                this.waveStarted = false;
+            }
+
+            init() {
+                this.currentWave = 1;
+                this.lastWaveTime = 0;
+                this.waveStarted = false;
+            }
+
+            getWaveConfig(wave) {
+                const configs = [
+                    { normal: 2, cone: 0, bucket: 0 },
+                    { normal: 3, cone: 1, bucket: 0 },
+                    { normal: 3, cone: 2, bucket: 1 },
+                    { normal: 4, cone: 2, bucket: 1 },
+                    { normal: 4, cone: 3, bucket: 2 },
+                    { normal: 5, cone: 3, bucket: 2 }
+                ];
+                
+                if (wave <= configs.length) {
+                    return configs[wave - 1];
+                }
+                
+                return {
+                    normal: 4 + Math.floor((wave - configs.length) / 2),
+                    cone: 3 + Math.floor((wave - configs.length) / 3),
+                    bucket: 2 + Math.floor((wave - configs.length) / 4)
+                };
+            }
+
+            spawnWave(wave) {
+                const config = this.getWaveConfig(wave);
+                const types = [];
+                
+                for (let i = 0; i < config.normal; i++) types.push('normal');
+                for (let i = 0; i < config.cone; i++) types.push('cone');
+                for (let i = 0; i < config.bucket; i++) types.push('bucket');
+                
+                for (let i = types.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [types[i], types[j]] = [types[j], types[i]];
+                }
+                
+                types.forEach((type, index) => {
+                    setTimeout(() => {
+                        gameManager.zombieManager.spawnZombie(type);
+                    }, index * 1500);
+                });
+            }
+
+            update(deltaTime, gameTime) {
+                if (!this.waveStarted) {
+                    this.lastWaveTime = gameTime;
+                    this.waveStarted = true;
+                    this.spawnWave(this.currentWave);
+                }
+                
+                if (gameTime - this.lastWaveTime >= CONFIG.WAVE_INTERVAL) {
+                    this.currentWave++;
+                    this.lastWaveTime = gameTime;
+                    this.spawnWave(this.currentWave);
+                    gameManager.uiManager.updateLevelInfo(
+                        gameManager.currentLevel,
+                        this.currentWave,
+                        gameManager.kills,
+                        gameManager.targetKills
+                    );
+                }
+            }
+        }
+
+        // ==================== 游戏主类 ====================
+        class GameManager {
+            constructor() {
+                this.sun = CONFIG.INITIAL_SUN;
+                this.currentLevel = 0;
+                this.kills = 0;
+                this.targetKills = CONFIG.LEVELS[0].targetKills;
+                this.isGameOver = false;
+                this.isPaused = false;
+                this.lastFrameTime = 0;
+                this.gameTime = 0;
+                this.animationId = null;
+
+                this.entitiesContainer = document.getElementById('entitiesContainer');
+
+                this.audioManager = new AudioManager();
+                this.plantManager = new PlantManager();
+                this.zombieManager = new ZombieManager();
+                this.projectileManager = new ProjectileManager();
+                this.sunManager = new SunManager();
+                this.uiManager = new UIManager();
+                this.waveManager = new WaveManager();
+
+                this.setupEventListeners();
+            }
+
+            setupEventListeners() {
+                document.getElementById('startGameBtn').addEventListener('click', () => this.startGame());
+                document.getElementById('showInstructionsBtn').addEventListener('click', () => {
+                    document.getElementById('instructionsModal').style.display = 'flex';
+                });
+                document.getElementById('closeInstructions').addEventListener('click', () => {
+                    document.getElementById('instructionsModal').style.display = 'none';
+                });
+
+                document.getElementById('pauseBtn').addEventListener('click', () => this.togglePause());
+                document.getElementById('restartBtn').addEventListener('click', () => this.restartGame());
+                document.getElementById('resumeBtn').addEventListener('click', () => this.togglePause());
+                document.getElementById('quitBtn').addEventListener('click', () => this.quitToMenu());
+
+                document.getElementById('gameOverRestartBtn').addEventListener('click', () => this.restartGame());
+                document.getElementById('gameOverMenuBtn').addEventListener('click', () => this.quitToMenu());
+                document.getElementById('nextLevelBtn').addEventListener('click', () => this.startNextLevel());
+            }
+
+            startGame() {
+                this.audioManager.init();
+                this.resetGame();
+                this.uiManager.showGameUI();
+                this.isGameOver = false;
+                this.isPaused = false;
+                this.lastFrameTime = performance.now();
+                this.gameTime = 0;
+                this.gameLoop();
+            }
+
+            resetGame() {
+                this.sun = CONFIG.INITIAL_SUN;
+                this.currentLevel = 0;
+                this.kills = 0;
+                this.targetKills = CONFIG.LEVELS[0].targetKills;
+                this.isGameOver = false;
+                this.isPaused = false;
+
+                this.plantManager.init();
+                this.zombieManager.init();
+                this.projectileManager.init();
+                this.sunManager.init();
+                this.waveManager.init();
+                this.uiManager.init();
+
+                this.entitiesContainer.innerHTML = '';
+
+                this.uiManager.updateSunDisplay(this.sun);
+                this.uiManager.updateLevelInfo(this.currentLevel, 1, 0, this.targetKills);
+            }
+
+            gameLoop(currentTime = performance.now()) {
+                if (this.isGameOver) return;
+
+                const deltaTime = currentTime - this.lastFrameTime;
+                this.lastFrameTime = currentTime;
+
+                if (!this.isPaused) {
+                    this.gameTime += deltaTime;
+                    this.update(deltaTime, this.gameTime);
+                }
+
+                this.animationId = requestAnimationFrame((t) => this.gameLoop(t));
+            }
+
+            update(deltaTime, gameTime) {
+                this.plantManager.update(deltaTime, gameTime);
+                this.zombieManager.update(deltaTime, gameTime);
+                this.projectileManager.update(deltaTime, gameTime);
+                this.sunManager.update(deltaTime, gameTime);
+                this.waveManager.update(deltaTime, gameTime);
+                this.uiManager.updateCooldowns(deltaTime);
+            }
+
+            addSun(amount) {
+                this.sun += amount;
+                this.uiManager.updateSunDisplay(this.sun);
+                this.uiManager.showSunIncreaseAnimation(amount);
+            }
+
+            spendSun(amount) {
+                if (this.sun >= amount) {
+                    this.sun -= amount;
+                    this.uiManager.updateSunDisplay(this.sun);
+                    return true;
+                }
+                return false;
+            }
+
+            onZombieKilled() {
+                this.kills++;
+                this.uiManager.updateLevelInfo(
+                    this.currentLevel,
+                    this.waveManager.currentWave,
+                    this.kills,
+                    this.targetKills
+                );
+
+                if (this.kills >= this.targetKills) {
+                    this.currentLevel++;
+                    if (this.currentLevel >= CONFIG.LEVELS.length) {
+                        this.gameOver(true);
+                    } else {
+                        this.isPaused = true;
+                        this.uiManager.showNextLevel(this.currentLevel);
+                    }
+                }
+            }
+
+            togglePause() {
+                this.isPaused = !this.isPaused;
+                if (this.isPaused) {
+                    this.uiManager.showPauseScreen();
+                } else {
+                    this.uiManager.hidePauseScreen();
+                    this.lastFrameTime = performance.now();
+                }
+            }
+
+            restartGame() {
+                if (this.animationId) {
+                    cancelAnimationFrame(this.animationId);
+                }
+                this.resetGame();
+                this.uiManager.showGameUI();
+                this.isGameOver = false;
+                this.isPaused = false;
+                this.lastFrameTime = performance.now();
+                this.gameTime = 0;
+                this.gameLoop();
+            }
+
+            quitToMenu() {
+                if (this.animationId) {
+                    cancelAnimationFrame(this.animationId);
+                }
+                this.isGameOver = true;
+                this.isPaused = false;
+                this.plantManager.clearAll();
+                this.zombieManager.clearAll();
+                this.projectileManager.clearAll();
+                this.sunManager.clearAll();
+                this.entitiesContainer.innerHTML = '';
+                this.uiManager.showMainMenu();
+            }
+
+            startNextLevel() {
+                this.uiManager.hideNextLevel();
+                this.targetKills = CONFIG.LEVELS[this.currentLevel].targetKills;
+                
+                this.zombieManager.clearAll();
+                this.projectileManager.clearAll();
+                this.sunManager.clearAll();
+                this.waveManager.init();
+                this.entitiesContainer.innerHTML = '';
+                
+                const plants = [...this.plantManager.plants];
+                this.plantManager.plants = [];
+                this.plantManager.init();
+                
+                for (const plant of plants) {
+                    if (plant.active) {
+                        const newPlant = this.plantManager.createPlant(plant.type, plant.row, plant.col);
+                        if (newPlant && plant.element) {
+                            plant.element.remove();
+                        }
+                    }
+                }
+
+                this.uiManager.updateLevelInfo(
+                    this.currentLevel,
+                    this.waveManager.currentWave,
+                    this.kills,
+                    this.targetKills
+                );
+
+                this.isPaused = false;
+                this.lastFrameTime = performance.now();
+                this.gameTime = 0;
+            }
+
+            gameOver(victory) {
+                this.isGameOver = true;
+                if (this.animationId) {
+                    cancelAnimationFrame(this.animationId);
+                }
+                
+                if (victory) {
+                    audioManager.playVictory();
+                } else {
+                    audioManager.playDefeat();
+                }
+                
+                this.uiManager.showGameOver(victory, this.kills);
+            }
+        }
+
+        const audioManager = new AudioManager();
+        let gameManager;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            gameManager = new GameManager();
+        });
+    </script>
+</body>
+</html>
