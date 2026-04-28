@@ -835,9 +835,9 @@
             },
             
             ZOMBIES: {
-                normal: { health: 100, speed: 2, damage: 20, type: 'normal' },
-                cone: { health: 200, speed: 2, damage: 20, type: 'cone' },
-                bucket: { health: 300, speed: 2, damage: 20, type: 'bucket' }
+                normal: { health: 100, speed: 0.5, damage: 20, type: 'normal' },
+                cone: { health: 200, speed: 0.5, damage: 20, type: 'cone' },
+                bucket: { health: 300, speed: 0.5, damage: 20, type: 'bucket' }
             }
         };
 
@@ -1564,23 +1564,23 @@
             }
 
             selectPlant(plantType) {
-                if (this.plantCooldowns[plantType] > 0) return;
-                
                 const config = CONFIG.PLANTS[plantType];
-                if (gameManager.sun < config.cost) return;
+                const isOnCooldown = this.plantCooldowns[plantType] > 0;
+                const hasSun = gameManager.sun >= config.cost;
 
                 this.plantCards.forEach(card => {
                     card.classList.remove('selected');
                 });
 
-                if (this.selectedPlant === plantType) {
+                if (isOnCooldown || !hasSun) {
                     this.selectedPlant = null;
-                } else {
-                    this.selectedPlant = plantType;
-                    const card = document.querySelector(`[data-plant="${plantType}"]`);
-                    if (card) {
-                        card.classList.add('selected');
-                    }
+                    return;
+                }
+
+                this.selectedPlant = plantType;
+                const card = document.querySelector(`[data-plant="${plantType}"]`);
+                if (card) {
+                    card.classList.add('selected');
                 }
 
                 this.updateAllCells();
